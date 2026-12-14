@@ -636,6 +636,11 @@ body.noTabFound #noTabFound {
     justify-content: center;
     }
 
+/* See capPopupHeight() in popup.js: the body, not the viewport, scrolls */
+html.heightCapped {
+    overflow: hidden;
+    }
+
 /* Mobile-friendly rules */
 
 body.hConstrained {

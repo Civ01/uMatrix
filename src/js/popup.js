@@ -60,6 +60,35 @@ const popupWasResized = function() {
     document.body.setAttribute('data-resize-popup', '');
 };
 
+// Vivaldi hosts extension popup panels in a `webview` which it zooms to match
+// its UI zoom level. When the popup content is taller than the space
+// available, the webview clamps it to `maxheight / zoom` (in popup CSS
+// pixels), but Vivaldi only reacts to size changes which are at most
+// `maxheight`: with a UI zoom below 100%, the final size change is dropped and
+// the panel stays stuck at whatever size it had before, cutting off the
+// matrix with no way to scroll it.
+//
+// Workaround: once we detect the content no longer fits, cap the height of the
+// body to the largest size Vivaldi will accept and let the body scroll
+// instead of the viewport. The UI zoom factor is the ratio of the popup's
+// device pixel ratio to the background page's one, which is not zoomed.
+// In other browsers the ratio is 1, so this only moves scrolling from the
+// viewport to the body.
+
+const capPopupHeight = function() {
+    const body = document.body;
+    if ( body.style.getPropertyValue('max-height') !== '' ) { return; }
+    const root = document.documentElement;
+    const viewHeight = window.innerHeight;
+    if ( viewHeight === 0 || root.scrollHeight <= viewHeight ) { return; }
+    const bgRatio = matrixSnapshot.backgroundPixelRatio || window.devicePixelRatio;
+    const zoom = Math.min(1, window.devicePixelRatio / bgRatio);
+    const maxHeight = Math.floor(viewHeight * zoom) - 1;
+    if ( maxHeight < 100 ) { return; }
+    root.classList.add('heightCapped');
+    body.style.setProperty('max-height', `${maxHeight}px`);
+};
+
 const resizePopup = (( ) => {
     let timer;
 
@@ -72,6 +101,7 @@ const resizePopup = (( ) => {
             'hConstrained',
             window.innerWidth < document.body.clientWidth
         );
+        capPopupHeight();
         popupWasResized();
     };
 

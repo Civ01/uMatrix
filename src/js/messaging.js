@@ -229,6 +229,9 @@ const matrixSnapshotFromPage = function(pageStore, details) {
 
     const r = {
         appVersion: vAPI.app.version,
+        // Used by the popup panel to detect browser UI zoom (Vivaldi),
+        // see `capPopupHeight()` in popup.js
+        backgroundPixelRatio: self.devicePixelRatio || 1,
         blockedCount: pageStore.perLoadBlockedRequestCount,
         collapseAllDomains: µmuser.popupCollapseAllDomains,
         collapseBlacklistedDomains: µmuser.popupCollapseBlacklistedDomains,
@@ -351,6 +354,9 @@ const matrixSnapshotFromRule = function(rule, details) {
 
     const r = {
         appVersion: vAPI.app.version,
+        // Used by the popup panel to detect browser UI zoom (Vivaldi),
+        // see `capPopupHeight()` in popup.js
+        backgroundPixelRatio: self.devicePixelRatio || 1,
         blockedCount: 0,
         collapseAllDomains: µmuser.popupCollapseAllDomains,
         collapseBlacklistedDomains: µmuser.popupCollapseBlacklistedDomains,

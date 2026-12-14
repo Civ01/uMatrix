@@ -274,8 +274,11 @@ vAPI.Tabs = class {
         // client code. "Invalid" yab id can occur when a browser chrome
         // window is opened; for example, a detached dev tool window.
         browser.webNavigation.onCommitted.addListener(async details => {
+            // Vivaldi reports navigations in its own UI webviews (e.g. the
+            // extension popup panel) with tab ids which `tabs.get()` can't
+            // resolve.
             const tab = await this.get(details.tabId);
-            if ( tab.id === -1 ) { return; }
+            if ( tab === null || tab.id === -1 ) { return; }
             details.url = this.sanitizeURL(details.url);
             this.onNavigation(details);
         });
