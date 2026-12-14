@@ -60,33 +60,30 @@ const popupWasResized = function() {
     document.body.setAttribute('data-resize-popup', '');
 };
 
-// Vivaldi hosts extension popup panels in a `webview` which it zooms to match
-// its UI zoom level. When the popup content is taller than the space
-// available, the webview clamps it to `maxheight / zoom` (in popup CSS
-// pixels), but Vivaldi only reacts to size changes which are at most
-// `maxheight`: with a UI zoom below 100%, the final size change is dropped and
-// the panel stays stuck at whatever size it had before, cutting off the
-// matrix with no way to scroll it.
+// Vivaldi shows extension popup panels in a `webview` inside its own UI and
+// sizes the panel from the size changes the webview reports. It drops any
+// size change taller than the space it computed as available, so when the
+// matrix does not fit, the panel stays stuck at an older, smaller size: the
+// matrix is then cut off, vertically and horizontally, with no scrollbar.
+// How tall that space is in popup pixels depends on Vivaldi's UI zoom and on
+// the OS text size, neither of which the popup can know for sure.
 //
-// Workaround: once we detect the content no longer fits, cap the height of the
-// body to the largest size Vivaldi will accept and let the body scroll
-// instead of the viewport. The UI zoom factor is the ratio of the popup's
-// device pixel ratio to the background page's one, which is not zoomed.
-// In other browsers the ratio is 1, so this only moves scrolling from the
-// viewport to the body.
+// Workaround: when hosted inside a large window (i.e. not in a popup window
+// of its own, as in Chrome or Firefox), keep the popup safely shorter than
+// that window and let the body scroll instead of the viewport.
 
 const capPopupHeight = function() {
-    const body = document.body;
-    if ( body.style.getPropertyValue('max-height') !== '' ) { return; }
     const root = document.documentElement;
-    const viewHeight = window.innerHeight;
-    if ( viewHeight === 0 || root.scrollHeight <= viewHeight ) { return; }
-    const bgRatio = matrixSnapshot.backgroundPixelRatio || window.devicePixelRatio;
-    const zoom = Math.min(1, window.devicePixelRatio / bgRatio);
-    const maxHeight = Math.floor(viewHeight * zoom) - 1;
-    if ( maxHeight < 100 ) { return; }
-    root.classList.add('heightCapped');
-    body.style.setProperty('max-height', `${maxHeight}px`);
+    const body = document.body;
+    const inLargeWindow = window.outerWidth - window.innerWidth > 100;
+    const maxHeight = Math.max(200, window.outerHeight - 150);
+    const tooTall = inLargeWindow && body.scrollHeight > maxHeight;
+    root.classList.toggle('heightCapped', tooTall);
+    if ( tooTall ) {
+        body.style.setProperty('max-height', `${maxHeight}px`);
+    } else {
+        body.style.removeProperty('max-height');
+    }
 };
 
 const resizePopup = (( ) => {

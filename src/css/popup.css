@@ -636,9 +636,11 @@ body.noTabFound #noTabFound {
     justify-content: center;
     }
 
-/* See capPopupHeight() in popup.js: the body, not the viewport, scrolls */
+/* See capPopupHeight() in popup.js: the body, not the viewport, scrolls.
+   Any non-visible value stops body overflow from propagating to the
+   viewport; `auto` keeps the viewport scrollable should it be smaller. */
 html.heightCapped {
-    overflow: hidden;
+    overflow: auto;
     }
 
 /* Mobile-friendly rules */
